@@ -140,3 +140,7 @@ It applies the production patch to the pinned dp.c in a temporary directory
 and exercises the actual release/teardown bodies under ASan/UBSan. It neither
 runs a radio nor changes source pins. Run the ordinary runtime and export
 checks for integration; hardware wake/rejoin remains a separate test.
+
+## Regulatory and BDF integration draft
+
+The regulatory patch keeps per-radio frequency ranges. BDF downloads report their result and attempt board.bin after ELF BDF rejection; a firmware reset or lost QMI transport can still prevent fallback. Country and bounded Wi-Fi diagnostics are exported for board consumers. Run `python3 tools/test-reg-range.py` and the existing control/runtime checks. Firmware selection belongs to the board repository.
