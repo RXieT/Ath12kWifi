@@ -221,6 +221,7 @@ static void ready(struct net_device *dev) {
 }
 static void clear_connection(unsigned state) {
   status.tx_rate_100kbps = 0;
+  status.phy_mode = NW_PHY_NONE; status.mcs = 0; status.nss = 0; status.bw_code = NW_BW_UNKNOWN;
   status.state = state; memset(status.bssid, 0, sizeof(status.bssid));
   status.ssid_len = 0; memset(status.ssid, 0, sizeof(status.ssid)); status.freq_mhz = 0; status.signal_dbm = 0;
   sta_interactive_until_ms = 0;
@@ -473,6 +474,14 @@ void nw_wifi_status_get(struct nw_wifi_status *out) { lx_shared_spin_lock(&bound
 void nw_mainline_rate_update(const u8 *bssid, unsigned rate) {
   lx_shared_spin_lock(&boundary_lock);
   if (status.state == NW_STA_UP && ether_addr_equal(status.bssid, bssid)) status.tx_rate_100kbps = rate;
+  lx_shared_spin_unlock(&boundary_lock);
+}
+void nw_mainline_link_info_update(const u8 *bssid, unsigned rate, u8 phy_mode, u8 mcs, u8 nss, u8 bw_code) {
+  lx_shared_spin_lock(&boundary_lock);
+  if (status.state == NW_STA_UP && ether_addr_equal(status.bssid, bssid)) {
+    status.tx_rate_100kbps = rate;
+    status.phy_mode = phy_mode; status.mcs = mcs; status.nss = nss; status.bw_code = bw_code;
+  }
   lx_shared_spin_unlock(&boundary_lock);
 }
 void nw_mainline_signal_update(const u8 *bssid, int signal) {
